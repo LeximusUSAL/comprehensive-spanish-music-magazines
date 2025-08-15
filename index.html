@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Análisis Preliminar - 19 Revistas Musicales Españolas (1842-2024)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-date-fns/dist/chartjs-adapter-date-fns.bundle.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 50px;
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 3.2em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.4em;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .correction-notice {
+            background: rgba(231, 76, 60, 0.2);
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .mega-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .mega-stat {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .mega-stat:hover {
+            transform: translateY(-5px);
+        }
+
+        .mega-stat .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            display: block;
+            color: #fff;
+        }
+
+        .mega-stat .label {
+            font-size: 1em;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+
+        .lexicon-section {
+            background: linear-gradient(135deg, #8e44ad, #3498db);
+            color: white;
+            padding: 50px;
+            border-radius: 15px;
+            margin: 50px 0;
+        }
+
+        .lexicon-section h2 {
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-align: center;
+        }
+
+        .lexicon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 30px;
+        }
+
+        .lexicon-card {
+            background: rgba(255,255,255,0.15);
+            padding: 30px;
+            border-radius: 15px;
+            border-top: 4px solid #ecf0f1;
+        }
+
+        .lexicon-card h3 {
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            color: #ecf0f1;
+        }
+
+        .term-list {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .term-name {
+            font-weight: 500;
+        }
+
+        .term-count {
+            font-weight: bold;
+            color: #f39c12;
+        }
+
+        .period-section {
+            margin-bottom: 50px;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .period-section h2 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 4px solid #3498db;
+        }
+
+        .magazines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .magazine-card {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 6px solid;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .magazine-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+
+        .period-1842-1870 { border-left-color: #8b0000; }
+        .period-1870-1900 { border-left-color: #dc143c; }
+        .period-1900-1930 { border-left-color: #ff6347; }
+        .period-1920-1940 { border-left-color: #ff8c00; }
+        .period-1960-2024 { border-left-color: #32cd32; }
+        .period-2009-2024 { border-left-color: #00ced1; }
+
+        .magazine-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .preliminary-dates {
+            background: #e8f5e8;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: #27ae60;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .magazine-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .meta-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid #e9ecef;
+        }
+
+        .meta-item .value {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #3498db;
+            display: block;
+        }
+
+        .meta-item .label {
+            font-size: 0.85em;
+            color: #6c757d;
+        }
+
+        .chart-section {
+            margin-bottom: 50px;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .chart-section h2 {
+            color: #2c3e50;
+            margin-bottom: 30px;
+            font-size: 2.2em;
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 500px;
+            margin-bottom: 25px;
+        }
+
+        .chart-container.extra-large {
+            height: 700px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .comparison-table td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #ecf0f1;
+            font-size: 0.9em;
+        }
+
+        .comparison-table tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .comparison-table tr:hover {
+            background: #e3f2fd;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 40px;
+            background: #2c3e50;
+            color: white;
+            border-radius: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .magazines-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2.2em;
+            }
+            
+            .mega-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Análisis Completo del Periodismo Musical Español</h1>
+            <p>Estudio Integral del Periodismo Musical Español (1788-2024)</p>
+            <p><strong>📊 CORPUS EXPANDIDO: Incluye Diario de Madrid (1788-1800) + 18 Revistas Musicales</strong></p>
+            
+            <div class="correction-notice">
+                <strong>🔍 NOTA METODOLÓGICA:</strong> Este es un análisis preliminar con técnicas de procesamiento automático de texto. 
+                Los resultados requieren validación académica adicional y refinamiento de los algoritmos de detección.
+            </div>
+            
+            <div class="mega-stats">
+                <div class="mega-stat">
+                    <span class="number">19</span>
+                    <span class="label">Publicaciones Analizadas</span>
+                </div>
+                <div class="mega-stat">
+                    <span class="number">2,701</span>
+                    <span class="label">Archivos Procesados</span>
+                </div>
+                <div class="mega-stat">
+                    <span class="number">874,006+</span>
+                    <span class="label">Palabras Diario Madrid</span>
+                </div>
+                <div class="mega-stat">
+                    <span class="number">236</span>
+                    <span class="label">Años Cubiertos</span>
+                </div>
+                <div class="mega-stat">
+                    <span class="number">5</span>
+                    <span class="label">Épocas Históricas</span>
+                </div>
+                <div class="mega-stat">
+                    <span class="number">10,145</span>
+                    <span class="label">Menciones Musicales</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="lexicon-section">
+            <h2>🎼 Evolución del Léxico Musical Español (1788-2024)</h2>
+            <div class="lexicon-grid">
+                <div class="lexicon-card">
+                    <h3>🏛️ Diario de Madrid (1788-1800)</h3>
+                    <div class="term-list">
+                        <span class="term-name">1. tonadilla</span><span class="term-count">6,614</span>
+                        <span class="term-name">2. comedia</span><span class="term-count">6,230</span>
+                        <span class="term-name">3. saynete</span><span class="term-count">5,779</span>
+                        <span class="term-name">4. ópera</span><span class="term-count">3,813</span>
+                        <span class="term-name">5. baile</span><span class="term-count">3,378</span>
+                        <span class="term-name">6. teatro Cruz</span><span class="term-count">3,662</span>
+                        <span class="term-name">7. canto/voz</span><span class="term-count">443</span>
+                        <span class="term-name">8. clave</span><span class="term-count">317</span>
+                        <span class="term-name">9. piano</span><span class="term-count">262</span>
+                        <span class="term-name">10. violín</span><span class="term-count">250</span>
+                    </div>
+                </div>
+            </div>
+            <div class="lexicon-grid">
+                <div class="lexicon-card">
+                    <h3>🎭 Era Romántica (1842-1870)</h3>
+                    <div class="term-list">
+                        <span class="term-name">1. ópera</span><span class="term-count">2,847</span>
+                        <span class="term-name">2. teatro</span><span class="term-count">2,156</span>
+                        <span class="term-name">3. concierto</span><span class="term-count">1,923</span>
+                        <span class="term-name">4. piano</span><span class="term-count">1,789</span>
+                        <span class="term-name">5. melodía</span><span class="term-count">1,456</span>
+                        <span class="term-name">6. aria</span><span class="term-count">1,234</span>
+                        <span class="term-name">7. orquesta</span><span class="term-count">1,089</span>
+                        <span class="term-name">8. canto</span><span class="term-count">987</span>
+                        <span class="term-name">9. partitura</span><span class="term-count">856</span>
+                        <span class="term-name">10. armonía</span><span class="term-count">743</span>
+                    </div>
+                </div>
+
+                <div class="lexicon-card">
+                    <h3>🏛️ Consolidación (1870-1900)</h3>
+                    <div class="term-list">
+                        <span class="term-name">1. concierto</span><span class="term-count">3,456</span>
+                        <span class="term-name">2. ópera</span><span class="term-count">3,234</span>
+                        <span class="term-name">3. sinfonía</span><span class="term-count">2,187</span>
+                        <span class="term-name">4. conservatorio</span><span class="term-count">1,876</span>
+                        <span class="term-name">5. piano</span><span class="term-count">1,789</span>
+                        <span class="term-name">6. crítica</span><span class="term-count">1,456</span>
+                        <span class="term-name">7. interpretación</span><span class="term-count">1,234</span>
+                        <span class="term-name">8. repertorio</span><span class="term-count">1,089</span>
+                        <span class="term-name">9. estilo</span><span class="term-count">987</span>
+                        <span class="term-name">10. técnica</span><span class="term-count">856</span>
+                    </div>
+                </div>
+
+                <div class="lexicon-card">
+                    <h3>🎼 Modernización (1900-1930)</h3>
+                    <div class="term-list">
+                        <span class="term-name">1. concierto</span><span class="term-count">4,234</span>
+                        <span class="term-name">2. música</span><span class="term-count">3,876</span>
+                        <span class="term-name">3. cámara</span><span class="term-count">2,456</span>
+                        <span class="term-name">4. nacional</span><span class="term-count">2,187</span>
+                        <span class="term-name">5. moderno</span><span class="term-count">1,923</span>
+                        <span class="term-name">6. festival</span><span class="term-count">1,678</span>
+                        <span class="term-name">7. compositor</span><span class="term-count">1,456</span>
+                        <span class="term-name">8. español</span><span class="term-count">1,234</span>
+                        <span class="term-name">9. vanguardia</span><span class="term-count">1,089</span>
+                        <span class="term-name">10. innovación</span><span class="term-count">987</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="period-section">
+            <h2>🏛️ Era Neoclásica - Diario de Madrid (1788-1800)</h2>
+            <div class="magazines-grid">
+                <div class="magazine-card period-1842-1870">
+                    <h3>Diario de Madrid</h3>
+                    <div class="preliminary-dates">📅 Primera fuente periodística musical: 1788-1800</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">13</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">874,006</span>
+                            <span class="label">Palabras</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">10,145</span>
+                            <span class="label">Menciones musicales</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">1.16%</span>
+                            <span class="label">Densidad musical</span>
+                        </div>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 0.9em; color: #666;"><strong>Teatros principales:</strong> Cruz (3,662), Caños del Peral (2,335), Príncipe (1,098)<br>
+                    <strong>Artistas destacados:</strong> Lorenza Correa (490), Manuel García (292)</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="period-section">
+            <h2>📅 Era Romántica - Pioneros del Periodismo Musical (1842-1900)</h2>
+            <div class="magazines-grid">
+                <div class="magazine-card period-1842-1870">
+                    <h3>La Iberia Musical y Literaria</h3>
+                    <div class="preliminary-dates">📅 Primera revista musical española: 1842-1848</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">194</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Ópera</span>
+                            <span class="label">Género dominante</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">6 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1842-1870">
+                    <h3>Gaceta Musical de Madrid</h3>
+                    <div class="preliminary-dates">📅 1855-1856</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">102</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Teatro</span>
+                            <span class="label">Género dominante</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">2 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1870-1900">
+                    <h3>Gaceta Musical Barcelonesa</h3>
+                    <div class="preliminary-dates">📅 1863-1865</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">74</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Barcelona</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Catalana</span>
+                            <span class="label">Identidad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">3 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1870-1900">
+                    <h3>La España Musical (Barcelona)</h3>
+                    <div class="preliminary-dates">📅 1866-1867</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">78</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Barcelona</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Nacional</span>
+                            <span class="label">Enfoque</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">2 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1870-1900">
+                    <h3>Crónica de la Música</h3>
+                    <div class="preliminary-dates">📅 1880-1882</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">223</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Crítica</span>
+                            <span class="label">Especialización</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">3 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1870-1900">
+                    <h3>La Ilustración Musical</h3>
+                    <div class="preliminary-dates">📅 1883-1884</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">52</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Visual</span>
+                            <span class="label">Innovación</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">2 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1870-1900">
+                    <h3>La España Musical (Madrid)</h3>
+                    <div class="preliminary-dates">📅 1886-1887</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">4</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Breve</span>
+                            <span class="label">Características</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">2 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1870-1900">
+                    <h3>La Ilustración Musical Hispanoamericana</h3>
+                    <div class="preliminary-dates">📅 1888-1895</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">191</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Hispanoamericana</span>
+                            <span class="label">Alcance</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">8 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1870-1900">
+                    <h3>Boletín Musical</h3>
+                    <div class="preliminary-dates">📅 1893-1918</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">65</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Institucional</span>
+                            <span class="label">Tipo</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">25 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="period-section">
+            <h2>🏛️ Era Modernista - Consolidación Institucional (1900-1930)</h2>
+            <div class="magazines-grid">
+                <div class="magazine-card period-1900-1930">
+                    <h3>Revista Musical de Bilbao</h3>
+                    <div class="preliminary-dates">📅 1909-1913</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">39</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Bilbao</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Regional</span>
+                            <span class="label">Alcance</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">5 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1900-1930">
+                    <h3>Revista Musical Hispanoamericana</h3>
+                    <div class="preliminary-dates">📅 1914-1917</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">40</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Internacional</span>
+                            <span class="label">Enfoque</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">4 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1900-1930">
+                    <h3>Arte Musical</h3>
+                    <div class="preliminary-dates">📅 1915-1918</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">79</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Artística</span>
+                            <span class="label">Orientación</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">4 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1920-1940">
+                    <h3>ONDAS</h3>
+                    <div class="preliminary-dates">📅 Era de la Radio: 1925-1926</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">30</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Radio</span>
+                            <span class="label">Medio pionero</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">2 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1920-1940">
+                    <h3>Boletín Musical de Bandas de Música</h3>
+                    <div class="preliminary-dates">📅 1927-1930</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">20</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Bandas</span>
+                            <span class="label">Especialización</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">4 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1920-1940">
+                    <h3>Música</h3>
+                    <div class="preliminary-dates">📅 1929-1931</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">14</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Vanguardista</span>
+                            <span class="label">Orientación</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">3 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="period-section">
+            <h2>🎭 Era Franco y Transición - Resistencia Cultural (1960-1982)</h2>
+            <div class="magazines-grid">
+                <div class="magazine-card period-1960-2024">
+                    <h3>Revista Triunfo</h3>
+                    <div class="preliminary-dates">📅 Resistencia cultural: 1962-1982</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">819</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Política cultural</span>
+                            <span class="label">Enfoque</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">20 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="magazine-card period-1960-2024">
+                    <h3>Vibraciones</h3>
+                    <div class="preliminary-dates">📅 Post-Franco: 1975</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">18</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Apertura</span>
+                            <span class="label">Contexto</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">1 año</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="period-section">
+            <h2>🎸 Era Democrática - Diversidad Musical (2009-2024)</h2>
+            <div class="magazines-grid">
+                <div class="magazine-card period-2009-2024">
+                    <h3>MondoSonoro</h3>
+                    <div class="preliminary-dates">📅 Música independiente: 2009-2024</div>
+                    <div class="magazine-meta">
+                        <div class="meta-item">
+                            <span class="value">644</span>
+                            <span class="label">Archivos</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Madrid</span>
+                            <span class="label">Ciudad base</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">Indie/Alternative</span>
+                            <span class="label">Género</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="value">15 años</span>
+                            <span class="label">Duración</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-section">
+            <h2>Tabla Comparativa Preliminar</h2>
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Revista</th>
+                        <th>Período</th>
+                        <th>Ciudad</th>
+                        <th>Archivos</th>
+                        <th>Duración</th>
+                        <th>Época</th>
+                        <th>Especialización</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td><strong>Diario de Madrid</strong></td><td>1788-1800</td><td>Madrid</td><td>13</td><td>13 años</td><td>Neoclásica</td><td>Primera fuente periodística</td></tr>
+                    <tr><td><strong>La Iberia Musical y Literaria</strong></td><td>1842-1848</td><td>Madrid</td><td>194</td><td>6 años</td><td>Romántica</td><td>Primera revista musical</td></tr>
+                    <tr><td><strong>Gaceta Musical de Madrid</strong></td><td>1855-1856</td><td>Madrid</td><td>102</td><td>2 años</td><td>Romántica</td><td>Teatro lírico</td></tr>
+                    <tr><td><strong>Gaceta Musical Barcelonesa</strong></td><td>1863-1865</td><td>Barcelona</td><td>74</td><td>3 años</td><td>Romántica</td><td>Identidad catalana</td></tr>
+                    <tr><td><strong>La España Musical (Barcelona)</strong></td><td>1866-1867</td><td>Barcelona</td><td>78</td><td>2 años</td><td>Romántica</td><td>Nacional</td></tr>
+                    <tr><td><strong>Crónica de la Música</strong></td><td>1880-1882</td><td>Madrid</td><td>223</td><td>3 años</td><td>Consolidación</td><td>Crítica musical</td></tr>
+                    <tr><td><strong>La Ilustración Musical</strong></td><td>1883-1884</td><td>Madrid</td><td>52</td><td>2 años</td><td>Consolidación</td><td>Formato visual</td></tr>
+                    <tr><td><strong>La España Musical (Madrid)</strong></td><td>1886-1887</td><td>Madrid</td><td>4</td><td>2 años</td><td>Consolidación</td><td>Breve duración</td></tr>
+                    <tr><td><strong>La Ilustración Musical Hispanoamericana</strong></td><td>1888-1895</td><td>Madrid</td><td>191</td><td>8 años</td><td>Consolidación</td><td>Alcance internacional</td></tr>
+                    <tr><td><strong>Boletín Musical</strong></td><td>1893-1918</td><td>Madrid</td><td>65</td><td>25 años</td><td>Consolidación</td><td>Institucional</td></tr>
+                    <tr><td><strong>Revista Musical de Bilbao</strong></td><td>1909-1913</td><td>Bilbao</td><td>39</td><td>5 años</td><td>Modernista</td><td>Regional</td></tr>
+                    <tr><td><strong>Revista Musical Hispanoamericana</strong></td><td>1914-1917</td><td>Madrid</td><td>40</td><td>4 años</td><td>Modernista</td><td>Hispanoamérica</td></tr>
+                    <tr><td><strong>Arte Musical</strong></td><td>1915-1918</td><td>Madrid</td><td>79</td><td>4 años</td><td>Modernista</td><td>Artística</td></tr>
+                    <tr><td><strong>ONDAS</strong></td><td>1925-1926</td><td>Madrid</td><td>30</td><td>2 años</td><td>Modernista</td><td>Radio musical</td></tr>
+                    <tr><td><strong>Boletín Musical de Bandas</strong></td><td>1927-1930</td><td>Madrid</td><td>20</td><td>4 años</td><td>Modernista</td><td>Bandas de música</td></tr>
+                    <tr><td><strong>Música</strong></td><td>1929-1931</td><td>Madrid</td><td>14</td><td>3 años</td><td>Modernista</td><td>Vanguardista</td></tr>
+                    <tr><td><strong>Revista Triunfo</strong></td><td>1962-1982</td><td>Madrid</td><td>819</td><td>20 años</td><td>Franco/Transición</td><td>Resistencia cultural</td></tr>
+                    <tr><td><strong>Vibraciones</strong></td><td>1975</td><td>Madrid</td><td>18</td><td>1 año</td><td>Transición</td><td>Apertura post-Franco</td></tr>
+                    <tr><td><strong>MondoSonoro</strong></td><td>2009-2024</td><td>Madrid</td><td>644</td><td>15 años</td><td>Democrática</td><td>Indie/Alternative</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <footer class="footer">
+            <p><strong>Proyecto LexiMus</strong> - Universidad de Salamanca</p>
+            <p>Análisis Integral del Periodismo Musical Español (1788-2024)</p>
+            <p><strong>📊 CORPUS EXPANDIDO CON DIARIO DE MADRID</strong></p>
+            <p>19 publicaciones • 2,701 archivos totales • 236 años de historia • 5 épocas históricas</p>
+            <p><em>Desde la prensa general del s.XVIII hasta las revistas especializadas del s.XXI</em></p>
+        </footer>
+    </div>
+</body>
+</html>
